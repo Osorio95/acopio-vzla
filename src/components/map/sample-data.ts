@@ -12,7 +12,8 @@ export const SAMPLE_POINTS: MapPoint[] = [
     address: "Av. Principal de Las Mercedes, diagonal al Tolón Fashion Mall, Caracas",
     contact: "+58 412-555-1234 (María Alejandra)",
     updatedAt: "Hace 10 minutos",
-    reporter: "María A."
+    reporter: "María A.",
+    destinations: ["Las Tejerías"]
   },
   {
     id: "cruz-roja-caracas",
@@ -25,7 +26,8 @@ export const SAMPLE_POINTS: MapPoint[] = [
     address: "Av. Andrés Bello, Edif. Cruz Roja, San Bernardino, Caracas",
     contact: "+58 212-564-7474",
     updatedAt: "Hace 1 hora",
-    reporter: "Oficial Cruz Roja"
+    reporter: "Oficial Cruz Roja",
+    destinations: ["Hospital J.M. de los Ríos", "Cumanacoa"]
   },
   {
     id: "acopio-chacao",
@@ -38,7 +40,8 @@ export const SAMPLE_POINTS: MapPoint[] = [
     address: "Plaza Francia de Altamira, Chacao, Caracas",
     contact: "+58 414-222-9876 (Carlos Gómez)",
     updatedAt: "Hace 30 minutos",
-    reporter: "Carlos G."
+    reporter: "Carlos G.",
+    destinations: ["Refugios de Chacao", "Valles del Tuy"]
   },
   {
     id: "san-bernardino-agua",
@@ -51,7 +54,8 @@ export const SAMPLE_POINTS: MapPoint[] = [
     address: "Calle Los Próceres, Iglesia de San Bernardino, Caracas",
     contact: "+58 424-888-4321 (Padre Luis)",
     updatedAt: "Hace 4 horas",
-    reporter: "Comunidad"
+    reporter: "Comunidad",
+    destinations: ["La Guaira", "Naiguatá"]
   },
   {
     id: "acopio-valencia-norte",
@@ -64,7 +68,8 @@ export const SAMPLE_POINTS: MapPoint[] = [
     address: "C.C. El Viñedo, Planta Baja, Valencia, Edo. Carabobo",
     contact: "+58 416-333-5566 (Juan Pérez)",
     updatedAt: "Hace 1 día",
-    reporter: "Juan P."
+    reporter: "Juan P.",
+    destinations: ["Sur de Valencia"]
   },
   {
     id: "maracaibo-este-agua",
@@ -77,12 +82,13 @@ export const SAMPLE_POINTS: MapPoint[] = [
     address: "Av. El Milagro, al lado del Parque Vereda del Lago, Maracaibo, Edo. Zulia",
     contact: "+58 261-777-1122",
     updatedAt: "Hace 2 horas",
-    reporter: "Alcaldía"
+    reporter: "Alcaldía",
+    destinations: ["La Guajira"]
   },
   {
     id: "barquisimeto-medical",
     label: "Acopio Barquisimeto - Colegio de Médicos",
-    description: "Recepción de medicamentos pediátricos y fórmulas infantiles para distribución comunitaria en Lara.",
+    description: "Recepción de medicamentos pediátricos and fórmulas infantiles para distribución comunitaria en Lara.",
     status: "Active",
     resources: ["Medicamentos", "Alimentos no perecederos", "Pañales", "Insumos médicos"],
     lat: 10.0678,
@@ -90,6 +96,7 @@ export const SAMPLE_POINTS: MapPoint[] = [
     address: "Av. Vargas con Carrera 19, Barquisimeto, Edo. Lara",
     contact: "+58 412-999-4455 (Dra. Elena)",
     updatedAt: "Hace 5 horas",
-    reporter: "Dra. Elena R."
+    reporter: "Dra. Elena R.",
+    destinations: ["Torres", "Urdaneta"]
   }
 ];

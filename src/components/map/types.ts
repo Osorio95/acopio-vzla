@@ -25,4 +25,5 @@ export type MapPoint = {
   contact?: string;
   updatedAt?: string;
   reporter?: string;
+  destinations?: string[];
 };

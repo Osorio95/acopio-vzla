@@ -7,15 +7,7 @@ import {
   Plus,
   Compass,
   X,
-  MapPin,
-  Menu,
   RotateCcw,
-  HeartPulse,
-  Soup,
-  Home,
-  Droplet,
-  ChevronRight,
-  Filter,
 } from "lucide-react";
 import { SAMPLE_POINTS } from "./sample-data";
 import type { MapPoint, MapPointResource, MapPointStatus } from "./types";

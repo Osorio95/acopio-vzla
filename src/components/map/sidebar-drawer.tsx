@@ -22,6 +22,7 @@ import {
   Sparkles,
   Baby,
   Zap,
+  Truck,
 } from "lucide-react";
 import type { MapPoint, MapPointResource, MapPointStatus } from "./types";
 
@@ -49,7 +50,6 @@ const RESOURCES: MapPointResource[] = [
   "Pañales",
   "Equipos de energía",
 ];
-const STATUSES: MapPointStatus[] = ["Active", "Review", "Draft"];
 
 const RESOURCE_CONFIG: Record<
   MapPointResource,
@@ -91,6 +91,7 @@ export default function SidebarDrawer({
   const [address, setAddress] = useState("");
   const [contact, setContact] = useState("");
   const [reporter, setReporter] = useState("");
+  const [destinationsInput, setDestinationsInput] = useState("");
 
   // Reset form when creation coords or state changes
   useEffect(() => {
@@ -102,6 +103,7 @@ export default function SidebarDrawer({
       setAddress("");
       setContact("");
       setReporter("");
+      setDestinationsInput("");
     }
   }, [isCreating, creationCoords]);
 
@@ -119,6 +121,13 @@ export default function SidebarDrawer({
     e.preventDefault();
     if (!label.trim() || !description.trim()) return;
 
+    const destinations = destinationsInput
+      ? destinationsInput
+          .split(",")
+          .map((d) => d.trim())
+          .filter((d) => d.length > 0)
+      : undefined;
+
     onCreateSubmit({
       label: label.trim(),
       description: description.trim(),
@@ -130,6 +139,7 @@ export default function SidebarDrawer({
       contact: contact.trim() || undefined,
       updatedAt: "Hace un momento",
       reporter: reporter.trim() || "Anónimo",
+      destinations,
     });
   };
 
@@ -277,6 +287,20 @@ export default function SidebarDrawer({
                 />
               </div>
 
+              {/* Destinations input */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Destino(s) de la Ayuda
+                </label>
+                <input
+                  type="text"
+                  placeholder="Ej. Las Tejerías, Sector El Béisbol, Cumanacoa (separar por comas)"
+                  value={destinationsInput}
+                  onChange={(e) => setDestinationsInput(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-100 transition"
+                />
+              </div>
+
               {/* Contact phone */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
@@ -369,6 +393,26 @@ export default function SidebarDrawer({
                     <div>
                       <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">Dirección</span>
                       <span className="text-sm text-slate-800 leading-normal mt-0.5 block">{selectedPoint.address}</span>
+                    </div>
+                  </div>
+                )}
+
+                {selectedPoint.destinations && selectedPoint.destinations.length > 0 && (
+                  <div className="flex gap-3.5">
+                    <Truck className="h-5 w-5 text-slate-400 flex-shrink-0 mt-0.5" />
+                    <div>
+                      <span className="block text-xs font-bold uppercase tracking-wider text-slate-400">Destinos de Distribución</span>
+                      <div className="flex flex-wrap gap-1.5 mt-1.5">
+                        {selectedPoint.destinations.map((dest) => (
+                          <span
+                            key={dest}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-50 border border-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-800 shadow-sm"
+                          >
+                            <Truck className="h-3.5 w-3.5 text-indigo-500" />
+                            <span>{dest}</span>
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}

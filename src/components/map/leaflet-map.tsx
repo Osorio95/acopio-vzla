@@ -220,6 +220,10 @@ export default function LeafletMap({
           return `<span class="${style.bg} ${style.text} text-[8px] font-extrabold px-1.5 py-0.5 rounded shadow-sm border border-black/5">${res}</span>`;
         }).join("");
 
+        const destinationsHtml = point.destinations && point.destinations.length > 0
+          ? `<div class="text-[9.5px] text-indigo-600 font-bold truncate">Hacia: ${point.destinations.join(", ")}</div>`
+          : "";
+
         markerIcon = L.divIcon({
           html: `
             <div class="flex flex-col bg-white/95 hover:bg-white border-2 ${
@@ -229,6 +233,8 @@ export default function LeafletMap({
                 <span class="h-2 w-2 rounded-full ${statusColor}"></span>
                 <span class="text-[11px] font-bold text-slate-900 leading-tight truncate max-w-[150px]">${point.label}</span>
               </div>
+              
+              ${destinationsHtml}
               
               <!-- Resource Tag List -->
               <div class="flex flex-wrap gap-1 mt-0.5">
