@@ -15,6 +15,13 @@ import {
   AlertCircle,
   CheckCircle2,
   HelpCircle,
+  Pill,
+  Wrench,
+  Shield,
+  Bed,
+  Sparkles,
+  Baby,
+  Zap,
 } from "lucide-react";
 import type { MapPoint, MapPointResource, MapPointStatus } from "./types";
 
@@ -29,19 +36,36 @@ type SidebarDrawerProps = {
   onCancelCreate: () => void;
 };
 
-const RESOURCES: MapPointResource[] = ["Alimentos", "Medicinas", "Agua", "Ropa", "Refugio", "Otros"];
+const RESOURCES: MapPointResource[] = [
+  "Medicamentos",
+  "Insumos médicos",
+  "Herramientas manuales",
+  "Equipo de protección personal",
+  "Ropa de cama y abrigo",
+  "Carpas y camas",
+  "Artículos de higiene personal",
+  "Agua",
+  "Alimentos no perecederos",
+  "Pañales",
+  "Equipos de energía",
+];
 const STATUSES: MapPointStatus[] = ["Active", "Review", "Draft"];
 
 const RESOURCE_CONFIG: Record<
   MapPointResource,
   { text: string; bg: string; border: string; icon: React.ComponentType<any> }
 > = {
-  Alimentos: { text: "Alimentos", bg: "bg-amber-50 text-amber-800", border: "border-amber-200", icon: Soup },
-  Medicinas: { text: "Medicinas", bg: "bg-rose-50 text-rose-800", border: "border-rose-200", icon: HeartPulse },
-  Agua: { text: "Agua Potable", bg: "bg-sky-50 text-sky-800", border: "border-sky-200", icon: Droplet },
-  Ropa: { text: "Ropa / Cobijas", bg: "bg-purple-50 text-purple-800", border: "border-purple-200", icon: HelpCircle },
-  Refugio: { text: "Refugio / Techo", bg: "bg-indigo-50 text-indigo-800", border: "border-indigo-200", icon: Home },
-  Otros: { text: "Otros Insumos", bg: "bg-slate-100 text-slate-800", border: "border-slate-200", icon: Compass },
+  "Medicamentos": { text: "Medicamentos", bg: "bg-rose-50 text-rose-800", border: "border-rose-200", icon: Pill },
+  "Insumos médicos": { text: "Insumos médicos", bg: "bg-red-50 text-red-800", border: "border-red-200", icon: HeartPulse },
+  "Herramientas manuales": { text: "Herramientas manuales", bg: "bg-amber-50 text-amber-800", border: "border-amber-200", icon: Wrench },
+  "Equipo de protección personal": { text: "EPP / Protección", bg: "bg-yellow-50 text-yellow-800", border: "border-yellow-200", icon: Shield },
+  "Ropa de cama y abrigo": { text: "Ropa y Abrigo", bg: "bg-indigo-50 text-indigo-800", border: "border-indigo-200", icon: Bed },
+  "Carpas y camas": { text: "Carpas y Camas", bg: "bg-purple-50 text-purple-800", border: "border-purple-200", icon: Home },
+  "Artículos de higiene personal": { text: "Higiene Personal", bg: "bg-teal-50 text-teal-800", border: "border-teal-200", icon: Sparkles },
+  "Agua": { text: "Agua Potable", bg: "bg-sky-50 text-sky-800", border: "border-sky-200", icon: Droplet },
+  "Alimentos no perecederos": { text: "Alimentos No Perecederos", bg: "bg-orange-50 text-orange-800", border: "border-orange-200", icon: Soup },
+  "Pañales": { text: "Pañales", bg: "bg-pink-50 text-pink-800", border: "border-pink-200", icon: Baby },
+  "Equipos de energía": { text: "Equipos de Energía", bg: "bg-emerald-50 text-emerald-800", border: "border-emerald-200", icon: Zap },
 };
 
 const STATUS_CONFIG: Record<MapPointStatus, { text: string; bg: string; fg: string; icon: React.ComponentType<any> }> = {
@@ -73,7 +97,7 @@ export default function SidebarDrawer({
     if (isCreating) {
       setLabel("");
       setDescription("");
-      setSelectedResources(["Alimentos"]);
+      setSelectedResources(["Alimentos no perecederos"]);
       setStatus("Active");
       setAddress("");
       setContact("");
@@ -98,7 +122,7 @@ export default function SidebarDrawer({
     onCreateSubmit({
       label: label.trim(),
       description: description.trim(),
-      resources: selectedResources.length > 0 ? selectedResources : ["Otros"],
+      resources: selectedResources.length > 0 ? selectedResources : ["Alimentos no perecederos"],
       status,
       lat: creationCoords?.lat || 0,
       lng: creationCoords?.lng || 0,
@@ -305,7 +329,7 @@ export default function SidebarDrawer({
               <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4.5">
                 <div className="flex flex-wrap gap-1.5">
                   {selectedPoint.resources.map((res) => {
-                    const config = RESOURCE_CONFIG[res] || RESOURCE_CONFIG.Otros;
+                    const config = RESOURCE_CONFIG[res] || RESOURCE_CONFIG["Alimentos no perecederos"];
                     const ResIcon = config.icon;
                     return (
                       <span

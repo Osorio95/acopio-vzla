@@ -39,12 +39,17 @@ const RESOURCES_FILTERS: {
   value: MapPointResource | "All";
 }[] = [
   { label: "Todos", value: "All" },
-  { label: "Alimentos", value: "Alimentos" },
-  { label: "Medicinas", value: "Medicinas" },
+  { label: "Alimentos", value: "Alimentos no perecederos" },
+  { label: "Medicamentos", value: "Medicamentos" },
+  { label: "Insumos Médicos", value: "Insumos médicos" },
   { label: "Agua", value: "Agua" },
-  { label: "Ropa", value: "Ropa" },
-  { label: "Refugio", value: "Refugio" },
-  { label: "Otros", value: "Otros" },
+  { label: "Ropa y Abrigo", value: "Ropa de cama y abrigo" },
+  { label: "Carpas y Camas", value: "Carpas y camas" },
+  { label: "Higiene Personal", value: "Artículos de higiene personal" },
+  { label: "Pañales", value: "Pañales" },
+  { label: "Energía / Luz", value: "Equipos de energía" },
+  { label: "Herramientas", value: "Herramientas manuales" },
+  { label: "Protección EPP", value: "Equipo de protección personal" },
 ];
 
 export default function MapWrapper() {

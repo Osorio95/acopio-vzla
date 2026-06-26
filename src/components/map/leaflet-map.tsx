@@ -20,12 +20,17 @@ type LeafletMapProps = {
 };
 
 const RESOURCE_COLORS: Record<string, { bg: string; text: string }> = {
-  Alimentos: { bg: "bg-amber-100", text: "text-amber-800" },
-  Medicinas: { bg: "bg-rose-100", text: "text-rose-800" },
-  Agua: { bg: "bg-sky-100", text: "text-sky-800" },
-  Ropa: { bg: "bg-purple-100", text: "text-purple-800" },
-  Refugio: { bg: "bg-indigo-100", text: "text-indigo-800" },
-  Otros: { bg: "bg-slate-100", text: "text-slate-800" },
+  "Medicamentos": { bg: "bg-rose-100", text: "text-rose-800" },
+  "Insumos médicos": { bg: "bg-red-100", text: "text-red-800" },
+  "Herramientas manuales": { bg: "bg-amber-100", text: "text-amber-800" },
+  "Equipo de protección personal": { bg: "bg-yellow-100", text: "text-yellow-800" },
+  "Ropa de cama y abrigo": { bg: "bg-indigo-100", text: "text-indigo-800" },
+  "Carpas y camas": { bg: "bg-purple-100", text: "text-purple-800" },
+  "Artículos de higiene personal": { bg: "bg-teal-100", text: "text-teal-800" },
+  "Agua": { bg: "bg-sky-100", text: "text-sky-800" },
+  "Alimentos no perecederos": { bg: "bg-orange-100", text: "text-orange-800" },
+  "Pañales": { bg: "bg-pink-100", text: "text-pink-800" },
+  "Equipos de energía": { bg: "bg-emerald-100", text: "text-emerald-800" },
 };
 
 const STATUS_COLORS: Record<MapPointStatus, string> = {
