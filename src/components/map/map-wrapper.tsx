@@ -18,7 +18,7 @@ import {
   Filter,
 } from "lucide-react";
 import { SAMPLE_POINTS } from "./sample-data";
-import type { MapPoint, MapPointCategory, MapPointStatus } from "./types";
+import type { MapPoint, MapPointResource, MapPointStatus } from "./types";
 import SidebarDrawer from "./sidebar-drawer";
 
 // Dynamically import Leaflet map with no server-side rendering
@@ -34,12 +34,17 @@ const LeafletMap = dynamic(() => import("./leaflet-map"), {
   ),
 });
 
-const CATEGORIES: { label: string; value: MapPointCategory | "All"; emoji: string; color: string }[] = [
-  { label: "Todos", value: "All", emoji: "🗺️", color: "bg-slate-100 hover:bg-slate-200 text-slate-800" },
-  { label: "Alimentos", value: "Food", emoji: "🍲", color: "bg-amber-500 text-white" },
-  { label: "Médico", value: "Medical", emoji: "🏥", color: "bg-rose-500 text-white" },
-  { label: "Refugio", value: "Shelter", emoji: "⛺", color: "bg-indigo-500 text-white" },
-  { label: "Agua", value: "Water", emoji: "💧", color: "bg-sky-500 text-white" },
+const RESOURCES_FILTERS: {
+  label: string;
+  value: MapPointResource | "All";
+}[] = [
+  { label: "Todos", value: "All" },
+  { label: "Alimentos", value: "Alimentos" },
+  { label: "Medicinas", value: "Medicinas" },
+  { label: "Agua", value: "Agua" },
+  { label: "Ropa", value: "Ropa" },
+  { label: "Refugio", value: "Refugio" },
+  { label: "Otros", value: "Otros" },
 ];
 
 export default function MapWrapper() {
@@ -48,8 +53,12 @@ export default function MapWrapper() {
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<MapPointCategory | "All">("All");
-  const [selectedStatus, setSelectedStatus] = useState<MapPointStatus | "All">("All");
+  const [selectedResource, setSelectedResource] = useState<
+    MapPointResource | "All"
+  >("All");
+  const [selectedStatus, setSelectedStatus] = useState<MapPointStatus | "All">(
+    "All",
+  );
 
   // Interaction State
   const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
@@ -58,7 +67,10 @@ export default function MapWrapper() {
 
   // New Pin Creation state
   const [isCreating, setIsCreating] = useState(false);
-  const [creationCoords, setCreationCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [creationCoords, setCreationCoords] = useState<{
+    lat: number;
+    lng: number;
+  } | null>(null);
 
   // Map state
   const [currentZoom, setCurrentZoom] = useState(6); // Default wide view of Venezuela
@@ -87,7 +99,11 @@ export default function MapWrapper() {
 
   // Reset/Restore default points
   const handleRestoreDefaults = () => {
-    if (window.confirm("¿Seguro que deseas restablecer los puntos originales del mapa? Esto borrará tus pines guardados.")) {
+    if (
+      window.confirm(
+        "¿Seguro que deseas restablecer los puntos originales del mapa? Esto borrará tus pines guardados.",
+      )
+    ) {
       savePoints(SAMPLE_POINTS);
       setSelectedPointId(null);
       setIsDrawerOpen(false);
@@ -105,14 +121,17 @@ export default function MapWrapper() {
       const matchesSearch =
         p.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
         p.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (p.address && p.address.toLowerCase().includes(searchQuery.toLowerCase()));
+        (p.address &&
+          p.address.toLowerCase().includes(searchQuery.toLowerCase()));
 
-      const matchesCategory = selectedCategory === "All" || p.category === selectedCategory;
-      const matchesStatus = selectedStatus === "All" || p.status === selectedStatus;
+      const matchesResource =
+        selectedResource === "All" || p.resources.includes(selectedResource);
+      const matchesStatus =
+        selectedStatus === "All" || p.status === selectedStatus;
 
-      return matchesSearch && matchesCategory && matchesStatus;
+      return matchesSearch && matchesResource && matchesStatus;
     });
-  }, [points, searchQuery, selectedCategory, selectedStatus]);
+  }, [points, searchQuery, selectedResource, selectedStatus]);
 
   // Click on a point on the map
   const handlePointSelect = (point: MapPoint) => {
@@ -188,8 +207,10 @@ export default function MapWrapper() {
           setCurrentZoom(13);
         },
         (error) => {
-          alert("No pudimos obtener tu ubicación. Verifica los permisos de tu navegador.");
-        }
+          alert(
+            "No pudimos obtener tu ubicación. Verifica los permisos de tu navegador.",
+          );
+        },
       );
     } else {
       alert("La geolocalización no es compatible con tu navegador.");
@@ -209,7 +230,6 @@ export default function MapWrapper() {
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-100 flex font-sans antialiased text-slate-800">
-      
       {/* 1. Fullscreen Map Layer */}
       <div className="absolute inset-0 h-full w-full z-0">
         <LeafletMap
@@ -249,7 +269,7 @@ export default function MapWrapper() {
                 <X className="h-4 w-4" />
               </button>
             )}
-            
+
             {/* Quick action buttons on search bar */}
             <div className="flex items-center gap-1 pr-1 border-l border-slate-200/60 pl-1.5 ml-1">
               <button
@@ -265,14 +285,14 @@ export default function MapWrapper() {
 
           {/* Horizontal Quick Filter Pills */}
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 md:mx-0 md:px-0">
-            {CATEGORIES.map((cat) => {
-              const active = selectedCategory === cat.value;
+            {RESOURCES_FILTERS.map((filter) => {
+              const active = selectedResource === filter.value;
               return (
                 <button
-                  key={cat.value}
+                  key={filter.value}
                   type="button"
-                  onClick={() => setSelectedCategory(cat.value)}
-                  className={`flex flex-shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-md transition-all
+                  onClick={() => setSelectedResource(filter.value)}
+                  className={`flex flex-shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold shadow-md transition-all
                     ${
                       active
                         ? "bg-slate-900 text-white ring-2 ring-slate-900/20 scale-102"
@@ -280,8 +300,7 @@ export default function MapWrapper() {
                     }
                   `}
                 >
-                  <span className="text-[13px]">{cat.emoji}</span>
-                  <span>{cat.label}</span>
+                  <span>{filter.label}</span>
                 </button>
               );
             })}
@@ -299,6 +318,38 @@ export default function MapWrapper() {
           </div>
         )}
 
+        {/* Minimal zoom and location controls group */}
+        <div className="flex flex-col rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/50 shadow-xl shadow-slate-950/5 overflow-hidden w-12 items-center">
+          {/* Zoom In */}
+          <button
+            type="button"
+            onClick={handleZoomIn}
+            className="flex h-12 w-12 items-center justify-center border-b border-slate-100 hover:bg-slate-50 text-slate-700 font-bold text-lg transition"
+            title="Acercar mapa"
+          >
+            +
+          </button>
+
+          {/* Zoom Out */}
+          <button
+            type="button"
+            onClick={handleZoomOut}
+            className="flex h-12 w-12 items-center justify-center border-b border-slate-100 hover:bg-slate-50 text-slate-700 font-bold text-lg transition"
+            title="Alejar mapa"
+          >
+            −
+          </button>
+
+          {/* Locate Me */}
+          <button
+            type="button"
+            onClick={handleCenterOnUser}
+            className="flex h-12 w-12 items-center justify-center hover:bg-slate-50 text-slate-600 hover:text-slate-950 transition"
+            title="Mi ubicación actual"
+          >
+            <Compass className="h-5 w-5" />
+          </button>
+        </div>
         {/* Floating action: REGISTER PIN TRIGGER */}
         <button
           type="button"
@@ -323,39 +374,6 @@ export default function MapWrapper() {
             </>
           )}
         </button>
-
-        {/* Minimal zoom and location controls group */}
-        <div className="flex flex-col rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/50 shadow-xl shadow-slate-950/5 overflow-hidden w-12 items-center">
-          {/* Zoom In */}
-          <button
-            type="button"
-            onClick={handleZoomIn}
-            className="flex h-12 w-12 items-center justify-center border-b border-slate-100 hover:bg-slate-50 text-slate-700 font-bold text-lg transition"
-            title="Acercar mapa"
-          >
-            +
-          </button>
-          
-          {/* Zoom Out */}
-          <button
-            type="button"
-            onClick={handleZoomOut}
-            className="flex h-12 w-12 items-center justify-center border-b border-slate-100 hover:bg-slate-50 text-slate-700 font-bold text-lg transition"
-            title="Alejar mapa"
-          >
-            −
-          </button>
-
-          {/* Locate Me */}
-          <button
-            type="button"
-            onClick={handleCenterOnUser}
-            className="flex h-12 w-12 items-center justify-center hover:bg-slate-50 text-slate-600 hover:text-slate-950 transition"
-            title="Mi ubicación actual"
-          >
-            <Compass className="h-5 w-5" />
-          </button>
-        </div>
       </div>
 
       {/* 4. Slide-up bottom drawer (mobile) or slide-out sidebar (desktop) */}

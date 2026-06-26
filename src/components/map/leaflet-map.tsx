@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
-import type { MapPoint, MapPointCategory, MapPointStatus } from "./types";
+import type { MapPoint, MapPointResource, MapPointStatus } from "./types";
 
 // Import leaflet styles
 import "leaflet/dist/leaflet.css";
@@ -19,16 +19,13 @@ type LeafletMapProps = {
   onCenterChange: (center: [number, number]) => void;
 };
 
-// Map categories to emojis and Tailwind colors
-const CATEGORY_META: Record<
-  MapPointCategory,
-  { emoji: string; bg: string; border: string; accent: string }
-> = {
-  Food: { emoji: "🍲", bg: "bg-amber-500", border: "border-amber-600", accent: "text-amber-600" },
-  Medical: { emoji: "🏥", bg: "bg-rose-500", border: "border-rose-600", accent: "text-rose-600" },
-  Shelter: { emoji: "⛺", bg: "bg-indigo-500", border: "border-indigo-600", accent: "text-indigo-600" },
-  Water: { emoji: "💧", bg: "bg-sky-500", border: "border-sky-600", accent: "text-sky-600" },
-  Other: { emoji: "📍", bg: "bg-slate-500", border: "border-slate-600", accent: "text-slate-600" },
+const RESOURCE_COLORS: Record<string, { bg: string; text: string }> = {
+  Alimentos: { bg: "bg-amber-100", text: "text-amber-800" },
+  Medicinas: { bg: "bg-rose-100", text: "text-rose-800" },
+  Agua: { bg: "bg-sky-100", text: "text-sky-800" },
+  Ropa: { bg: "bg-purple-100", text: "text-purple-800" },
+  Refugio: { bg: "bg-indigo-100", text: "text-indigo-800" },
+  Otros: { bg: "bg-slate-100", text: "text-slate-800" },
 };
 
 const STATUS_COLORS: Record<MapPointStatus, string> = {
@@ -166,7 +163,6 @@ export default function LeafletMap({
     markersLayer.clearLayers();
 
     points.forEach((point) => {
-      const meta = CATEGORY_META[point.category] || CATEGORY_META.Other;
       const statusColor = STATUS_COLORS[point.status] || "bg-slate-400";
       const isSelected = point.id === selectedPointId;
 
@@ -178,8 +174,8 @@ export default function LeafletMap({
         markerIcon = L.divIcon({
           html: `
             <div class="group relative flex h-4 w-4 items-center justify-center">
-              <span class="absolute h-3 w-3 rounded-full ${meta.bg} ${
-            isSelected ? "ring-4 ring-white animate-pulse" : "ring-2 ring-white"
+              <span class="absolute h-3 w-3 rounded-full ${statusColor} ${
+            isSelected ? "ring-4 ring-white animate-pulse" : "ring-1 ring-white"
           } shadow-md"></span>
               <span class="absolute hidden group-hover:flex bottom-5 left-1/2 -translate-x-1/2 rounded bg-slate-900 px-2 py-0.5 text-[10px] text-white whitespace-nowrap shadow-md z-50">
                 ${point.label}
@@ -191,53 +187,53 @@ export default function LeafletMap({
           iconAnchor: [8, 8],
         });
       } else if (currentZoom >= 11 && currentZoom < 14) {
-        // LOD 2: Medium zoom - standard beautiful pins with category emoji
+        // LOD 2: Medium zoom - standard beautiful pins with no emojis
         markerIcon = L.divIcon({
           html: `
             <div class="relative flex flex-col items-center">
-              <div class="flex h-9 w-9 items-center justify-center rounded-full ${meta.bg} border-2 border-white shadow-lg transition-transform ${
+              <div class="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 border-2 border-white shadow-lg transition-transform ${
             isSelected ? "scale-115 ring-2 ring-blue-500" : "hover:scale-105"
           }">
-                <span class="text-base leading-none">${meta.emoji}</span>
-                <span class="absolute -top-0.5 -right-0.5 h-3 w-3 rounded-full ${statusColor} border border-white"></span>
+                <span class="h-2.5 w-2.5 rounded-full ${statusColor} border border-white"></span>
               </div>
-              <div class="w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[8px] border-t-white -mt-0.5 filter drop-shadow-[0_2px_1px_rgba(0,0,0,0.15)]"></div>
+              <div class="w-0 h-0 border-l-[5px] border-l-transparent border-r-[5px] border-r-transparent border-t-[7px] border-t-slate-900 -mt-0.5 filter drop-shadow-[0_2px_1px_rgba(0,0,0,0.15)]"></div>
               
               <!-- Clean minimal label underneath -->
-              <span class="mt-1 max-w-[100px] text-center text-[10px] font-bold text-slate-800 bg-white/95 px-1 py-0.5 rounded shadow-sm border border-slate-200/50 truncate">
+              <span class="mt-1 max-w-[110px] text-center text-[10px] font-bold text-slate-800 bg-white/95 px-1.5 py-0.5 rounded shadow-sm border border-slate-200/50 truncate">
                 ${point.label}
               </span>
             </div>
           `,
           className: "",
-          iconSize: [100, 65],
-          iconAnchor: [50, 22], // Anchor in the center of the 9x9 div (y index ~ 22px down)
+          iconSize: [110, 50],
+          iconAnchor: [55, 15],
         });
       } else {
-        // LOD 3: High zoom (>= 14) - detailed rich UI cards visible directly on the map!
+        // LOD 3: High zoom (>= 14) - detailed rich UI cards with resources list instead of emojis!
+        const resourcesHtml = point.resources.map((res) => {
+          const style = RESOURCE_COLORS[res] || { bg: "bg-slate-100", text: "text-slate-800" };
+          return `<span class="${style.bg} ${style.text} text-[8px] font-extrabold px-1.5 py-0.5 rounded shadow-sm border border-black/5">${res}</span>`;
+        }).join("");
+
         markerIcon = L.divIcon({
           html: `
-            <div class="flex items-center gap-2 bg-white/95 hover:bg-white border-2 ${
+            <div class="flex flex-col bg-white/95 hover:bg-white border-2 ${
               isSelected ? "border-blue-500 scale-102 ring-2 ring-blue-100" : "border-slate-200"
-            } rounded-xl px-2.5 py-1.5 shadow-md backdrop-blur-sm transition-all whitespace-nowrap max-w-sm pointer-events-auto">
-              <!-- Category Icon -->
-              <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg ${meta.bg} text-white">
-                <span class="text-sm">${meta.emoji}</span>
+            } rounded-xl px-2.5 py-2 shadow-md backdrop-blur-sm transition-all text-left pointer-events-auto max-w-[240px] gap-1">
+              <div class="flex items-center gap-1.5">
+                <span class="h-2 w-2 rounded-full ${statusColor}"></span>
+                <span class="text-[11px] font-bold text-slate-900 leading-tight truncate max-w-[150px]">${point.label}</span>
               </div>
               
-              <!-- Rich details -->
-              <div class="flex flex-col text-left">
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[11px] font-bold text-slate-900 leading-tight truncate max-w-[120px]">${point.label}</span>
-                  <span class="h-1.5 w-1.5 rounded-full ${statusColor}"></span>
-                </div>
-                <span class="text-[9px] text-slate-500 mt-0.5">${point.category} • ${point.status}</span>
+              <!-- Resource Tag List -->
+              <div class="flex flex-wrap gap-1 mt-0.5">
+                ${resourcesHtml}
               </div>
             </div>
           `,
           className: "",
-          iconSize: [220, 42],
-          iconAnchor: [110, 21], // Anchor center
+          iconSize: [200, 50],
+          iconAnchor: [100, 25], // Anchor center
         });
       }
 

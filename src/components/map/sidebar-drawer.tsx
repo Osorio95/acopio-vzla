@@ -16,7 +16,7 @@ import {
   CheckCircle2,
   HelpCircle,
 } from "lucide-react";
-import type { MapPoint, MapPointCategory, MapPointStatus } from "./types";
+import type { MapPoint, MapPointResource, MapPointStatus } from "./types";
 
 type SidebarDrawerProps = {
   selectedPoint: MapPoint | null;
@@ -29,23 +29,19 @@ type SidebarDrawerProps = {
   onCancelCreate: () => void;
 };
 
-const CATEGORIES: MapPointCategory[] = ["Food", "Medical", "Shelter", "Water", "Other"];
+const RESOURCES: MapPointResource[] = ["Alimentos", "Medicinas", "Agua", "Ropa", "Refugio", "Otros"];
 const STATUSES: MapPointStatus[] = ["Active", "Review", "Draft"];
 
-const CATEGORY_ICONS: Record<MapPointCategory, React.ComponentType<any>> = {
-  Food: Soup,
-  Medical: HeartPulse,
-  Shelter: Home,
-  Water: Droplet,
-  Other: Compass,
-};
-
-const CATEGORY_COLORS: Record<MapPointCategory, { bg: string; text: string; border: string }> = {
-  Food: { bg: "bg-amber-50 text-amber-800", text: "text-amber-600", border: "border-amber-200" },
-  Medical: { bg: "bg-rose-50 text-rose-800", text: "text-rose-600", border: "border-rose-200" },
-  Shelter: { bg: "bg-indigo-50 text-indigo-800", text: "text-indigo-600", border: "border-indigo-200" },
-  Water: { bg: "bg-sky-50 text-sky-800", text: "text-sky-600", border: "border-sky-200" },
-  Other: { bg: "bg-slate-50 text-slate-800", text: "text-slate-600", border: "border-slate-200" },
+const RESOURCE_CONFIG: Record<
+  MapPointResource,
+  { text: string; bg: string; border: string; icon: React.ComponentType<any> }
+> = {
+  Alimentos: { text: "Alimentos", bg: "bg-amber-50 text-amber-800", border: "border-amber-200", icon: Soup },
+  Medicinas: { text: "Medicinas", bg: "bg-rose-50 text-rose-800", border: "border-rose-200", icon: HeartPulse },
+  Agua: { text: "Agua Potable", bg: "bg-sky-50 text-sky-800", border: "border-sky-200", icon: Droplet },
+  Ropa: { text: "Ropa / Cobijas", bg: "bg-purple-50 text-purple-800", border: "border-purple-200", icon: HelpCircle },
+  Refugio: { text: "Refugio / Techo", bg: "bg-indigo-50 text-indigo-800", border: "border-indigo-200", icon: Home },
+  Otros: { text: "Otros Insumos", bg: "bg-slate-100 text-slate-800", border: "border-slate-200", icon: Compass },
 };
 
 const STATUS_CONFIG: Record<MapPointStatus, { text: string; bg: string; fg: string; icon: React.ComponentType<any> }> = {
@@ -66,7 +62,7 @@ export default function SidebarDrawer({
   // Form State
   const [label, setLabel] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState<MapPointCategory>("Food");
+  const [selectedResources, setSelectedResources] = useState<MapPointResource[]>([]);
   const [status, setStatus] = useState<MapPointStatus>("Active");
   const [address, setAddress] = useState("");
   const [contact, setContact] = useState("");
@@ -77,7 +73,7 @@ export default function SidebarDrawer({
     if (isCreating) {
       setLabel("");
       setDescription("");
-      setCategory("Food");
+      setSelectedResources(["Alimentos"]);
       setStatus("Active");
       setAddress("");
       setContact("");
@@ -87,6 +83,14 @@ export default function SidebarDrawer({
 
   if (!isOpen) return null;
 
+  const toggleResource = (res: MapPointResource) => {
+    if (selectedResources.includes(res)) {
+      setSelectedResources(selectedResources.filter((r) => r !== res));
+    } else {
+      setSelectedResources([...selectedResources, res]);
+    }
+  };
+
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!label.trim() || !description.trim()) return;
@@ -94,7 +98,7 @@ export default function SidebarDrawer({
     onCreateSubmit({
       label: label.trim(),
       description: description.trim(),
-      category,
+      resources: selectedResources.length > 0 ? selectedResources : ["Otros"],
       status,
       lat: creationCoords?.lat || 0,
       lng: creationCoords?.lng || 0,
@@ -105,8 +109,6 @@ export default function SidebarDrawer({
     });
   };
 
-  const CatIcon = selectedPoint ? CATEGORY_ICONS[selectedPoint.category] : Compass;
-  const catStyles = selectedPoint ? CATEGORY_COLORS[selectedPoint.category] : CATEGORY_COLORS.Other;
   const statusStyles = selectedPoint ? STATUS_CONFIG[selectedPoint.status] : null;
   const StatusIconComponent = statusStyles?.icon;
 
@@ -177,29 +179,29 @@ export default function SidebarDrawer({
                 />
               </div>
 
-              {/* Category Select Button Group */}
+              {/* Multi-Select Resources Checkbox Group */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Categoría de Apoyo *
+                  Recursos que Recibe * (Selecciona múltiples)
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-2">
-                  {CATEGORIES.map((cat) => {
-                    const CatIco = CATEGORY_ICONS[cat];
-                    const active = category === cat;
-                    const catCol = CATEGORY_COLORS[cat];
+                  {RESOURCES.map((res) => {
+                    const config = RESOURCE_CONFIG[res];
+                    const ResIcon = config.icon;
+                    const active = selectedResources.includes(res);
                     return (
                       <button
                         type="button"
-                        key={cat}
-                        onClick={() => setCategory(cat)}
-                        className={`flex items-center gap-2 rounded-xl border p-2.5 text-xs font-medium transition ${
+                        key={res}
+                        onClick={() => toggleResource(res)}
+                        className={`flex items-center gap-2 rounded-xl border p-2.5 text-xs font-semibold transition ${
                           active
-                            ? `${catCol.bg} border-slate-900 ring-2 ring-slate-900/10`
+                            ? `${config.bg} border-slate-900 ring-2 ring-slate-900/10`
                             : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
                         }`}
                       >
-                        <CatIco className="h-4 w-4" />
-                        <span>{cat === "Food" ? "Alimentos" : cat === "Medical" ? "Médico" : cat === "Shelter" ? "Refugio" : cat === "Water" ? "Agua" : "Otro"}</span>
+                        <ResIcon className="h-4 w-4" />
+                        <span>{config.text}</span>
                       </button>
                     );
                   })}
@@ -299,17 +301,26 @@ export default function SidebarDrawer({
           ) : selectedPoint ? (
             /* VIEW POINT DETAILS MODE */
             <div className="space-y-6">
-              {/* Card Meta Badge and Status Row */}
-              <div className="flex flex-wrap gap-2 items-center justify-between">
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${catStyles.bg} border ${catStyles.border}`}>
-                  <CatIcon className="h-3.5 w-3.5" />
-                  <span>
-                    {selectedPoint.category === "Food" ? "Alimentos" : selectedPoint.category === "Medical" ? "Médico" : selectedPoint.category === "Shelter" ? "Refugio" : selectedPoint.category === "Water" ? "Agua" : "Otro"}
-                  </span>
-                </span>
+              {/* Resources Tag List and Status Row */}
+              <div className="flex flex-col gap-3.5 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedPoint.resources.map((res) => {
+                    const config = RESOURCE_CONFIG[res] || RESOURCE_CONFIG.Otros;
+                    const ResIcon = config.icon;
+                    return (
+                      <span
+                        key={res}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold border ${config.bg} ${config.border}`}
+                      >
+                        <ResIcon className="h-3.5 w-3.5" />
+                        <span>{config.text}</span>
+                      </span>
+                    );
+                  })}
+                </div>
 
                 {statusStyles && (
-                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${statusStyles.bg}`}>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${statusStyles.bg} self-start sm:self-auto`}>
                     {StatusIconComponent && <StatusIconComponent className="h-3.5 w-3.5" />}
                     <span>{statusStyles.text}</span>
                   </span>
