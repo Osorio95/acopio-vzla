@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { SAMPLE_POINTS } from "./sample-data";
 import type { MapPoint, MapPointCategory, MapPointStatus } from "./types";
+import SidebarDrawer from "./sidebar-drawer";
 
 // Dynamically import Leaflet map with no server-side rendering
 const LeafletMap = dynamic(() => import("./leaflet-map"), {
@@ -204,11 +205,7 @@ export default function MapWrapper() {
     if (currentZoom > 3) setCurrentZoom((prev) => prev - 1);
   };
 
-  const SidebarDrawerComponent = useMemo(() => {
-    // We import sidebar drawer dynamically inside Wrapper to ensure perfect responsiveness
-    const SidebarDrawerComp = require("./sidebar-drawer").default;
-    return SidebarDrawerComp;
-  }, []);
+  /* SidebarDrawer is imported statically at the top */
 
   return (
     <div className="relative h-screen w-screen overflow-hidden bg-slate-100 flex font-sans antialiased text-slate-800">
@@ -362,17 +359,15 @@ export default function MapWrapper() {
       </div>
 
       {/* 4. Slide-up bottom drawer (mobile) or slide-out sidebar (desktop) */}
-      {SidebarDrawerComponent && (
-        <SidebarDrawerComponent
-          selectedPoint={selectedPoint}
-          isOpen={isDrawerOpen}
-          onClose={() => setIsDrawerOpen(false)}
-          isCreating={isCreating}
-          creationCoords={creationCoords}
-          onCreateSubmit={handleCreateSubmit}
-          onCancelCreate={handleCancelCreate}
-        />
-      )}
+      <SidebarDrawer
+        selectedPoint={selectedPoint}
+        isOpen={isDrawerOpen}
+        onClose={() => setIsDrawerOpen(false)}
+        isCreating={isCreating}
+        creationCoords={creationCoords}
+        onCreateSubmit={handleCreateSubmit}
+        onCancelCreate={handleCancelCreate}
+      />
 
       {/* 5. HUD Map Status Indicator (Bottom-Left) */}
       <div className="absolute bottom-5 left-4 z-40 hidden md:block pointer-events-none">
