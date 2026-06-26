@@ -31,7 +31,7 @@ postgresql://acopio:acopio@localhost:5432/acopio_venezuela?schema=public
 Start PostgreSQL:
 
 ```bash
-docker compose up -d
+npm run db:up
 ```
 
 Validate the Prisma schema and generate the Prisma Client:
@@ -74,6 +74,12 @@ npm run lint
 ```
 
 Runs ESLint.
+
+```bash
+npm run db:up
+```
+
+Starts the local PostgreSQL service with Docker Compose.
 
 ```bash
 npm run db:validate
